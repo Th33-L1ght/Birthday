@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gotcha! 🦋</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="final-page">
+
+  <div class="leaves-container" id="leavesContainer"></div>
+  <div class="balloons-container" id="balloonsContainer"></div>
+
+  <div class="final-content">
+    <p class="gotcha-text">Gotcha! 🎉</p>
+    <img src="surprises/Dentkop.jpg" class="final-image" alt="final"
+         onerror="this.src='surprises/Dentkop.png'">
+    <h1 class="final-title">Happy Birthday<br>Aadiela! 🦋</h1>
+    <p class="final-quote">"Your dad is proud of you.<br>He probably doesn't want you to forget that."</p>
+    <button class="restart-btn" onclick="window.location.href='index.html'">🦋 Start Again</button>
+  </div>
+
+  <script>
+    const lc = document.getElementById('leavesContainer');
+    ['🍃','🌿','🍀','🌸','🦋','✨'].forEach(e => {
+      for(let j=0;j<4;j++){
+        const l = document.createElement('span');
+        l.className = 'leaf';
+        l.textContent = e;
+        l.style.left = Math.random()*100+'vw';
+        l.style.animationDuration = (8+Math.random()*12)+'s';
+        l.style.animationDelay = (Math.random()*8)+'s';
+        l.style.fontSize = (14+Math.random()*14)+'px';
+        lc.appendChild(l);
+      }
+    });
+    const bc = document.getElementById('balloonsContainer');
+    const cols = ['#ff6eb4','#ffd36e','#a8e6cf','#c9a8e0','#ff9f7f','#7ec8e3'];
+    for(let i=0;i<10;i++){
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.background = cols[i%cols.length];
+      b.style.left = (5+Math.random()*90)+'vw';
+      b.style.animationDuration = (8+Math.random()*10)+'s';
+      b.style.animationDelay = (Math.random()*6)+'s';
+      bc.appendChild(b);
+    }
+  </script>
+</body>
+</html>

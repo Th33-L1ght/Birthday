@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Aadiela 🦋</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="intro-page">
+
+  <div class="leaves-container" id="leavesContainer"></div>
+  <div class="balloons-container" id="balloonsContainer"></div>
+  <div class="streamer s1"></div>
+  <div class="streamer s2"></div>
+  <div class="streamer s3"></div>
+  <div class="streamer s4"></div>
+
+  <div class="intro-content">
+    <p class="subtitle">A little something for</p>
+    <h1 class="birthday-title">Aadiela</h1>
+    <p class="tagline">The forest is waiting for you... 🌿</p>
+    <a href="forest.html">
+      <img src="butterflies/mainb.jpg" class="main-butterfly" alt="Enter"
+           onerror="this.src='butterflies/mainb.png'">
+    </a>
+    <p class="hint">Tap the butterfly to begin 🦋</p>
+  </div>
+
+  <script>
+    // Leaves
+    const lc = document.getElementById('leavesContainer');
+    ['🍃','🌿','🍀','🌱','🌸','🦋'].forEach((e,i) => {
+      for(let j=0;j<4;j++){
+        const l = document.createElement('span');
+        l.className = 'leaf';
+        l.textContent = e;
+        l.style.left = Math.random()*100+'vw';
+        l.style.animationDuration = (8+Math.random()*12)+'s';
+        l.style.animationDelay = (Math.random()*10)+'s';
+        l.style.fontSize = (14+Math.random()*14)+'px';
+        lc.appendChild(l);
+      }
+    });
+    // Balloons
+    const bc = document.getElementById('balloonsContainer');
+    const balloonColors = ['#ff6eb4','#ffd36e','#a8e6cf','#c9a8e0','#ff9f7f','#7ec8e3'];
+    for(let i=0;i<8;i++){
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.background = balloonColors[i % balloonColors.length];
+      b.style.left = (5 + Math.random()*90)+'vw';
+      b.style.animationDuration = (10+Math.random()*10)+'s';
+      b.style.animationDelay = (Math.random()*8)+'s';
+      bc.appendChild(b);
+    }
+  </script>
+</body>
+</html>

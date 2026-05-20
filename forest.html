@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Forest 🌿</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="forest-page">
+
+  <div class="leaves-container" id="leavesContainer"></div>
+  <div class="balloons-container" id="balloonsContainer"></div>
+
+  <div id="forest"></div>
+  <div id="wordsLayer"></div>
+
+  <div id="sentenceBar">
+    <div id="sentenceWords"></div>
+  </div>
+
+  <!-- Question popup -->
+  <div id="popup" class="hidden">
+    <div class="popup-card">
+      <button class="close-btn" onclick="closePopup()">✕</button>
+      <div class="butterfly-num" id="popupNum"></div>
+      <h2 id="questionText"></h2>
+      <input id="answerInput" type="text" placeholder="your answer..." autocomplete="off"/>
+      <button class="submit-btn" onclick="submitAnswer()">Submit</button>
+      <p id="feedbackText"></p>
+    </div>
+  </div>
+
+  <!-- Quote popup -->
+  <div id="quotePopup" class="hidden">
+    <div class="quote-card">
+      <button class="close-btn quote-close" onclick="closeQuotePopup()">✕</button>
+      <div class="quote-decoration">🌿 ✨ 🌿</div>
+      <p class="quote-text" id="quoteText"></p>
+      <div class="quote-decoration">🦋</div>
+    </div>
+  </div>
+
+  <!-- Image popup -->
+  <div id="imagePopup" class="hidden media-popup">
+    <div class="media-card">
+      <button class="close-btn media-close" onclick="closeImagePopup()">✕ Close</button>
+      <img id="popupImage" src="" alt="memory"/>
+    </div>
+  </div>
+
+  <!-- Video popup -->
+  <div id="videoPopup" class="hidden media-popup">
+    <div class="media-card">
+      <button class="close-btn media-close" onclick="closeVideoPopup()">✕ Close</button>
+      <video id="popupVideo" controls playsinline webkit-playsinline></video>
+    </div>
+  </div>
+
+  <!-- Final reveal -->
+  <div id="finalReveal" class="hidden">
+    <div id="proudWord">YOU ALREADY KNOW WHAT THE SENTENCE IS!</div>
+    <div id="finalMessage"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
