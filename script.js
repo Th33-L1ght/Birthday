@@ -75,7 +75,7 @@ const butterflies = [
   {
     type: 'video',
     question: 'What was the dajaal song?\nHint: One ____',
-    answers: ['one night only','night only','one night','one night only'],
+    answers: ['one night only','night only','one night'],
     reward: 'surprises/lele.mp4'
   },
   {
@@ -94,7 +94,7 @@ const butterflies = [
     type: 'quote',
     question: 'Who hid in your shower? 🚿',
     answers: ['nashiya'],
-    reward: 'Alles gaan uitwerk aand die einde'
+    reward: 'Alles gaan uitwerk aan die einde'
   },
   {
     type: 'quote',
@@ -112,7 +112,7 @@ const butterflies = [
     type: 'image',
     question: "Whos bicycle did we all ride as kids? 🚲",
     answers: ['laamie','lamie','lami'],
-    reward: 'surprises/takkie.jpg'
+    reward: 'surprises/takkies.jpg'
   },
   {
     type: 'word',
@@ -248,32 +248,26 @@ const butterflies = [
   }
 ];
 
-// ===================== SENTENCE =====================
-const realWordOrder = ['YOUR','DAD','IS','PROUD','OF','YOU','HE','PROBABLY',"DOESN'T",'WANT','YOU','TO','NEVER','FORGET','THAT'];
-// We track which real words have been found
-const collectedWords = [];
-
 // ===================== STATE =====================
 let currentId = null;
+let rewardPending = null;
+let rewardIdPending = null;
 const solved = new Set();
 const positions = {};
+const flying = new Set();
 
-// ===================== GRID LAYOUT (5 rows x 9 cols area) =====================
+// ===================== GRID LAYOUT =====================
 function getPosition(index) {
-  // Use a grid-based spread across the full screen
-  // 41 butterflies across ~8 columns and ~6 rows
   const cols = 8;
   const col = index % cols;
   const row = Math.floor(index / cols);
   const totalRows = Math.ceil(41 / cols);
 
-  // Spread with padding so nothing is cut off
   const xPad = 8;
   const yPad = 12;
   const xRange = 100 - xPad * 2;
-  const yRange = 78 - yPad * 2; // leave room for sentence bar
+  const yRange = 78 - yPad * 2;
 
-  // Add slight random offset so it doesnt look like a rigid grid
   const jitterX = (Math.random() - 0.5) * 6;
   const jitterY = (Math.random() - 0.5) * 5;
 
@@ -316,44 +310,53 @@ function init() {
     num.className = 'b-num';
     num.textContent = i;
 
+    // ✅ FIXED CLICK HANDLER (properly closed)
     img.addEventListener('click', () => {
-      if (img.classList.contains('locked')) {
-        shakeLocked(img);
-        return;
-      }
-      if (!solved.has(i)) openQuestion(i);
-    });
+  if (img.classList.contains('locked')) {
+    shakeLocked(img);
+    return;
+  }
 
+  if (solved.has(i)) return;
+  if (flying.has(i)) return;
+
+  // 🌿 TURN ON FOCUS MODE (blur forest immediately)
+  document.getElementById('forest').classList.add('forest-dim');
+
+  flying.add(i);
+  openQuestion(i);
+});
     wrapper.appendChild(img);
     wrapper.appendChild(num);
     forest.appendChild(wrapper);
   });
 
-  // Leaves
+  // ===================== LEAVES (OUTSIDE LOOP) =====================
   const lc = document.getElementById('leavesContainer');
   ['🍃','🌿','🍀','🌱','🌸'].forEach(e => {
-    for(let j=0;j<3;j++){
+    for (let j = 0; j < 3; j++) {
       const l = document.createElement('span');
-      l.className='leaf';
-      l.textContent=e;
-      l.style.left=Math.random()*100+'vw';
-      l.style.animationDuration=(10+Math.random()*14)+'s';
-      l.style.animationDelay=(Math.random()*12)+'s';
-      l.style.fontSize=(13+Math.random()*14)+'px';
+      l.className = 'leaf';
+      l.textContent = e;
+      l.style.left = Math.random() * 100 + 'vw';
+      l.style.animationDuration = (10 + Math.random() * 14) + 's';
+      l.style.animationDelay = (Math.random() * 12) + 's';
+      l.style.fontSize = (13 + Math.random() * 14) + 'px';
       lc.appendChild(l);
     }
   });
 
-  // Balloons
+  // ===================== BALLOONS =====================
   const bc = document.getElementById('balloonsContainer');
   const cols2 = ['#ff6eb4','#ffd36e','#a8e6cf','#c9a8e0','#ff9f7f','#7ec8e3','#b5ead7'];
-  for(let i=0;i<7;i++){
+
+  for (let i = 0; i < 7; i++) {
     const bal = document.createElement('div');
-    bal.className='balloon';
-    bal.style.background=cols2[i%cols2.length];
-    bal.style.left=(5+Math.random()*90)+'vw';
-    bal.style.animationDuration=(10+Math.random()*10)+'s';
-    bal.style.animationDelay=(Math.random()*10)+'s';
+    bal.className = 'balloon';
+    bal.style.background = cols2[i % cols2.length];
+    bal.style.left = (5 + Math.random() * 90) + 'vw';
+    bal.style.animationDuration = (10 + Math.random() * 10) + 's';
+    bal.style.animationDelay = (Math.random() * 10) + 's';
     bc.appendChild(bal);
   }
 }
@@ -362,27 +365,98 @@ function init() {
 function openQuestion(id) {
   currentId = id;
   const b = butterflies[id - 1];
-  document.getElementById('popupNum').textContent = `🦋 butterfly ${id} of 41`;
-  document.getElementById('questionText').textContent = b.question;
-  document.getElementById('answerInput').value = '';
-  document.getElementById('feedbackText').textContent = '';
-  document.getElementById('feedbackText').className = '';
-  document.getElementById('popup').classList.remove('hidden');
-  setTimeout(() => document.getElementById('answerInput').focus(), 300);
+  const img = document.getElementById(`b${id}`);
+if (img) {
+  const rect = img.getBoundingClientRect();
+  img.style.position = 'fixed';
+img.style.left = rect.left + 'px';
+img.style.top = rect.top + 'px';
+const start = {
+  x: rect.left + rect.width / 2,
+  y: rect.top + rect.height / 2
+};
+
+  const center = {
+    x: window.innerWidth / 2,
+    y: window.innerHeight / 2
+  };
+
+  const dx = center.x - start.x;
+  const dy = center.y - start.y;
+
+  const length = Math.sqrt(dx * dx + dy * dy) || 1;
+
+  const dirX = dx / length;
+  const dirY = dy / length;
+
+  const overshoot = 280;
+
+  const exit = {
+    x: center.x + dirX * overshoot,
+    y: center.y + dirY * overshoot
+  };
+
+  // freeze butterfly
+  img.style.position = 'fixed';
+  img.style.left = rect.left + 'px';
+  img.style.top = rect.top + 'px';
+  img.style.width = rect.width + 'px';
+  img.style.height = rect.height + 'px';
+  img.style.margin = '0';
+  img.style.zIndex = '9999';
+  img.style.pointerEvents = 'none'; // 🚫 prevents double click spam
+
+  // physics variables (for future upgrade phase)
+  img.style.setProperty('--sx', `${start.x}px`);
+  img.style.setProperty('--sy', `${start.y}px`);
+
+  img.style.setProperty('--cx', `${center.x}px`);
+  img.style.setProperty('--cy', `${center.y}px`);
+
+  img.style.setProperty('--ex', `${exit.x}px`);
+  img.style.setProperty('--ey', `${exit.y}px`);
+
+  // FIXED LINE (your original had a broken DOM call)
+  img.classList.add('flying-beauty');
+
+  const wrapper = document.getElementById(`wrapper${id}`);
+  if (wrapper) wrapper.style.zIndex = '9999';
+ 
+  // release lock after animation window
+  setTimeout(() => {
+    flying.delete(id);
+  }, 1800);
+}
+  setTimeout(() => {
+    document.getElementById('popupNum').textContent = `🦋 butterfly ${id} of 41`;
+    document.getElementById('questionText').textContent = b.question;
+    document.getElementById('answerInput').value = '';
+    document.getElementById('feedbackText').textContent = '';
+    document.getElementById('feedbackText').className = '';
+    document.getElementById('popup').classList.remove('hidden');
+   
+    setTimeout(() => document.getElementById('answerInput').focus(), 100);
+  }, 4000);
 }
 
+// ===================== CLOSE POPUP — no skipping allowed =====================
 function closePopup() {
-  document.getElementById('popup').classList.add('hidden');
+  const input = document.getElementById('answerInput');
+  input.style.animation = 'shake 0.4s ease';
+  setTimeout(() => { input.style.animation = ''; }, 500);
+
+  document.getElementById('feedbackText').textContent = '🌿 Solve the butterfly to continue...';
+  document.getElementById('feedbackText').className = '';
 }
 
 // ===================== LEVENSHTEIN =====================
 function levenshtein(a, b) {
   const m = [];
-  for(let i=0;i<=b.length;i++) m[i]=[i];
-  for(let j=0;j<=a.length;j++) m[0][j]=j;
-  for(let i=1;i<=b.length;i++){
-    for(let j=1;j<=a.length;j++){
-      m[i][j] = b[i-1]===a[j-1]
+  for (let i = 0; i <= b.length; i++) m[i] = [i];
+  for (let j = 0; j <= a.length; j++) m[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      m[i][j] = b[i-1] === a[j-1]
         ? m[i-1][j-1]
         : Math.min(m[i-1][j-1]+1, m[i][j-1]+1, m[i-1][j]+1);
     }
@@ -393,11 +467,11 @@ function levenshtein(a, b) {
 function isMatch(input, answers) {
   const clean = input.trim().toLowerCase();
   if (!clean) return false;
-  for(const ans of answers){
+  for (const ans of answers) {
     const a = ans.toLowerCase();
-    if(clean===a) return true;
-    if(clean.includes(a)||a.includes(clean)) return true;
-    if(levenshtein(clean,a)<=2) return true;
+    if (clean === a) return true;
+    if (clean.includes(a) || a.includes(clean)) return true;
+    if (levenshtein(clean, a) <= 2) return true;
   }
   return false;
 }
@@ -408,66 +482,86 @@ function submitAnswer() {
   const feedback = document.getElementById('feedbackText');
   const b = butterflies[currentId - 1];
 
-  if(!input.trim()) return;
+  if (!input.trim()) return;
 
-  if(isMatch(input, b.answers)){
+  if (isMatch(input, b.answers)) {
+
     feedback.textContent = '✨ The forest understood...';
     feedback.className = '';
+
+    rewardPending = b;
+    rewardIdPending = currentId;
+
     setTimeout(() => {
-      closePopup();
-      handleReward(currentId, b);
-    }, 700);
+      document.getElementById('popup').classList.add('hidden');
+      processReward(rewardIdPending, rewardPending);
+
+      rewardPending = null;
+      rewardIdPending = null;
+    }, 800);
+
   } else {
     feedback.textContent = '💔 oopsie daisy bloutjie geloop';
     feedback.className = 'wrong';
   }
 }
 
+
 document.addEventListener('keydown', e => {
-  if(e.key==='Enter' && !document.getElementById('popup').classList.contains('hidden')){
+  if (e.key === 'Enter' && !document.getElementById('popup').classList.contains('hidden')) {
     submitAnswer();
   }
 });
 
-// ===================== HANDLE REWARD =====================
-function handleReward(id, b) {
+// ===================== PROCESS REWARD =====================
+function processReward(id, b) {
   solved.add(id);
 
-  // Fade out butterfly
   const img = document.getElementById(`b${id}`);
-  if(img) img.classList.add('solved');
+  if (img) img.classList.add('solved');
 
-  // Unlock next butterfly
-  if(id < 41){
-    const next = document.getElementById(`b${id+1}`);
-    if(next) next.classList.remove('locked');
+  if (id < 41) {
+    const next = document.getElementById(`b${id + 1}`);
+    if (next) next.classList.remove('locked');
   }
 
   const pos = positions[id];
 
-  if(b.type === 'word'){
-    revealWord(b.reward, pos, false);
-    addToBar(b.reward, false);
-  } else if(b.type === 'decoy'){
-    revealWord(b.reward, pos, true);
-  } else if(b.type === 'image'){
+  if (b.type === 'word') {
+  revealWord(b.reward, pos, false);
+  addToBar(b.reward, false);
+
+  setTimeout(() => {
+    document.getElementById('forest')
+      .classList.remove('forest-dim');
+  }, 700);
+
+} else if (b.type === 'decoy') {
+
+  revealWord(b.reward, pos, true);
+
+  setTimeout(() => {
+    document.getElementById('forest')
+      .classList.remove('forest-dim');
+  }, 700);
+
+  } else if (b.type === 'image') {
     showImage(b.reward);
-  } else if(b.type === 'video'){
+  } else if (b.type === 'video') {
     showVideo(b.reward);
-  } else if(b.type === 'quote'){
+  } else if (b.type === 'quote') {
     showQuote(b.reward);
-  } else if(b.type === 'intro'){
+  } else if (b.type === 'intro') {
     showQuote('🌿 The forest welcomes you.\n\nSolve each butterfly in order to reveal the hidden message...');
-  } else if(b.type === 'final'){
+  } else if (b.type === 'final') {
     triggerFinalReveal();
-    return;
   }
 }
 
 // ===================== SHAKE LOCKED =====================
 function shakeLocked(img) {
   img.style.animation = 'shake 0.4s ease';
-  setTimeout(()=>{ img.style.animation=''; }, 500);
+  setTimeout(() => { img.style.animation = ''; }, 500);
 }
 
 // ===================== REVEAL WORD =====================
@@ -495,45 +589,41 @@ function showQuote(text) {
   document.getElementById('quoteText').textContent = text;
   document.getElementById('quotePopup').classList.remove('hidden');
 }
-
 function closeQuotePopup() {
   document.getElementById('quotePopup').classList.add('hidden');
+  document.getElementById('forest').classList.remove('forest-dim');
 }
 
 // ===================== IMAGE POPUP =====================
 function showImage(src) {
-  const popup = document.getElementById('imagePopup');
   document.getElementById('popupImage').src = src;
-  popup.classList.remove('hidden');
+  document.getElementById('imagePopup').classList.remove('hidden');
 }
-
 function closeImagePopup() {
   document.getElementById('imagePopup').classList.add('hidden');
+  document.getElementById('forest').classList.remove('forest-dim');
 }
 
 // ===================== VIDEO POPUP =====================
 function showVideo(src) {
-  const popup = document.getElementById('videoPopup');
   const video = document.getElementById('popupVideo');
   video.src = src;
-  popup.classList.remove('hidden');
-  video.play().catch(()=>{});
+  document.getElementById('videoPopup').classList.remove('hidden');
+  video.play().catch(() => {});
 }
-
 function closeVideoPopup() {
   const video = document.getElementById('popupVideo');
   video.pause();
   video.src = '';
+
   document.getElementById('videoPopup').classList.add('hidden');
+  document.getElementById('forest').classList.remove('forest-dim');
 }
 
 // ===================== FINAL REVEAL =====================
 function triggerFinalReveal() {
-  const reveal = document.getElementById('finalReveal');
-  reveal.classList.remove('hidden');
+  document.getElementById('finalReveal').classList.remove('hidden');
 
-  // Show PROUD
-  // after 3 seconds show the full sentence
   setTimeout(() => {
     const msg = document.getElementById('finalMessage');
     msg.textContent = '"Your dad is proud of you.\nHe probably doesn\'t want you to forget that."';
@@ -541,7 +631,6 @@ function triggerFinalReveal() {
     msg.style.opacity = '0';
     setTimeout(() => { msg.style.opacity = '1'; }, 200);
 
-    // Go to final page after 5 more seconds
     setTimeout(() => {
       window.location.href = 'final.html';
     }, 5000);
